@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("地球online")]
 [assembly: AssemblyDescription("地球online · 个人成长与生活管理")]
 [assembly: AssemblyProduct("地球online")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: ComVisible(false)]
 
 internal static class EarthOnline {

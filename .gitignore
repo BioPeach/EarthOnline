@@ -1,4 +1,14 @@
 Publish/
+分享发布/
+*.log
+*.sqlite-shm
+*.sqlite-wal
+*.pfx
+*.key
+*.pdb
+*.bak
+*.enc
+node_modules/
 *.dpapi
 *.pem
 *.sqlite*

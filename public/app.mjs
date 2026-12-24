@@ -243,8 +243,8 @@ async function savePreview(f){
 function connectionForm(k){
  const c=settings[k]||{},dav=k==='dav'
  const fields=dav?field('WebDAV 已有文件夹地址','url',c.url,'url','placeholder="https://example.org/dav/folder/"')+field('用户名','user',c.user)+field('应用密码','password','','password')+field('独立同步口令 · 所有设备一致，至少 12 位','phrase','','password')+hint('连接后每两分钟合并一次。口令请自行妥善保管。更换地址或用户名要重填密码和口令。冲突时采用远端值，保留本机副本。'):
- field('GitHub 只读令牌 · 私有仓库需要','token','','password')+check('clear',false,'清除令牌')+hint('每 6 小时从 BioPeach/EarthOnline 获取最新稳定版。签名通过后自动下载，下次启动时安装。只需此仓库 Contents 读取权限。')
- modal(dav?'WebDAV 多设备同步':'GitHub 自动更新',fields+hint(c.protected?'已保存凭据，留空沿用。':'凭据使用 Windows 当前账户加密。')+check('on',c.on,dav?'启用并同步业务数据':'启用自动下载和安装')+hint(c.report||''),'保存设置','service',c.on?btn('runService:'+k,dav?'立即同步':'检查更新','RefreshCw','text'):'','Cloud')
+ hint('每 6 小时从 BioPeach/EarthOnline 获取公开稳定版。下载后校验签名，下次启动时自动安装，无需令牌。')
+ modal(dav?'WebDAV 多设备同步':'GitHub 自动更新',fields+(dav?hint(c.protected?'已保存凭据，留空沿用。':'凭据使用 Windows 当前账户加密。'):'')+check('on',c.on,dav?'启用并同步业务数据':'启用自动下载和安装')+hint(c.report||''),'保存设置','service',c.on?btn('runService:'+k,dav?'立即同步':'检查更新','RefreshCw','text'):'','Cloud')
  $('#edit').dataset.key=k
 }
 function serviceBoxes(){

@@ -27,7 +27,7 @@ export function connections(protect){
  next.password=a.password?protect(a.password):same?old.password:''
  next.phrase=a.phrase?protect(a.phrase):same?old.phrase:''
  if(next.on&&(!next.url||!next.phrase||protect(next.phrase,true).length<12))throw Error('需要有效目录和至少 12 位同步口令')
- }else next.token=a.clear?'':a.token?protect(a.token.trim()):old.token
+ }else next.token=''
  set('service:'+k,next)
  set('report:'+k,next.on?'已启用，等待首次连接':'已关闭')
  return serviceInfo()
@@ -39,7 +39,7 @@ export function connections(protect){
  busy.add(k)
  let report
  try{
- report=k==='dav'?await syncDav({...c,password:protect(c.password,true),phrase:protect(c.phrase,true)},valid):await checkRelease(protect(c.token,true),valid)
+ report=k==='dav'?await syncDav({...c,password:protect(c.password,true),phrase:protect(c.phrase,true)},valid):await checkRelease('',valid)
  }catch(e){report='未完成 · '+(/^(WebDAV |GitHub |请使用|无法解密|远端|此服务器|更新|缺少合法|版本|同步文件|数据正在)/.test(e.message)?e.message:'请检查网络、地址、权限和保存的凭据')}
  finally{busy.delete(k)}
  set('report:'+k,new Date().toLocaleString('zh-CN')+' · '+report)

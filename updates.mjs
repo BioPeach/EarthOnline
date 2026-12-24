@@ -2,7 +2,7 @@ import {verify} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync,writeFileSync,mkdirSync,renameSync,lstatSync} from 'node:fs'
 import path from 'node:path'
-export const version='1.1.0'
+export const version='1.1.1'
 export const repository='BioPeach/EarthOnline'
 export const managed=['server.mjs','store.mjs','reminders.mjs','bridge.mjs','intake.mjs','webdav.mjs','updates.mjs','install.mjs','services.mjs','public/app.mjs','public/core.mjs','public/intake.mjs','public/styles.css','public/index.html','public/avatar.svg','public/pixel.svg','public/forest.svg','public/camp.png','public/icons.svg','runtime/Reminder.exe','连接助手.cmd','使用说明.md','Lucide-LICENSE.txt']
 const root=import.meta.dirname
@@ -29,7 +29,7 @@ async function fetchGithub(url,token,binary=false){
  if(!dl.ok)throw Error('下载失败 HTTP '+dl.status)
  return Buffer.from(await dl.arrayBuffer())
  }
- if(!res.ok)throw Error('GitHub HTTP '+res.status+'，私有仓库需要读取 Contents 的权限')
+ if(!res.ok)throw Error('GitHub HTTP '+res.status+'，请稍后再试')
  return binary?Buffer.from(await res.arrayBuffer()):res.json()
 }
 export async function checkRelease(token,valid=()=>true){
