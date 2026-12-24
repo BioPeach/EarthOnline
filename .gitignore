@@ -1,0 +1,14 @@
+Publish/
+*.dpapi
+*.pem
+*.sqlite*
+*.docx
+*.zip
+*.exe
+data/
+exports/
+tests/run-*/
+tests/db/
+tests/*.png
+runtime/*.exe
+.env
