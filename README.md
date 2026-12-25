@@ -1,6 +1,6 @@
 # 🌍 地球online · EarthOnline
 
-[Apache-2.0](LICENSE) · [下载便携版](https://github.com/BioPeach/EarthOnline/releases/latest)
+[GNU AGPL v3.0](LICENSE) · [下载便携版](https://github.com/BioPeach/EarthOnline/releases/latest)
 
 **把一天的工作记录、没排日期的项目和需要准时处理的事，放进同一个本地应用。**
 
@@ -101,4 +101,4 @@ B 线｜印刷
 | Build/ | Windows 启动器和提醒程序的源码 |
 | tests/release.mjs | 隔离测试，使用合成数据与本机模拟服务 |
 
-其他实现参考、第三方组件和许可见 [NOTICE](NOTICE.md)。本项目采用 [Apache License 2.0](LICENSE) 开源，第三方组件保留原有许可证。
+其他实现参考、第三方组件和许可见 [NOTICE](NOTICE.md)。本项目自有代码采用 [GNU AGPL v3.0](LICENSE)（AGPL-3.0-only）开源，第三方组件保留原有许可证。

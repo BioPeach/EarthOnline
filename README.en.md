@@ -1,6 +1,6 @@
 # EarthOnline
 
-[Apache License 2.0](LICENSE) · [Third-party notices](NOTICE.md)
+[GNU AGPL v3.0](LICENSE) · [Third-party notices](NOTICE.md)
 
 A local-first personal planner for Windows with a Chinese interface, pixel-art dashboard, projects, daily check-ins, recovery tasks and editable progress tracking.
 

@@ -1,6 +1,6 @@
 # 组件与参考
 
-地球online 由 EarthOnline contributors 根据 [Apache-2.0](LICENSE) 授权。第三方作品各自适用原有许可。
+地球online 自有代码采用 [GNU AGPL v3.0](LICENSE)（AGPL-3.0-only）。第三方作品各自适用原有许可。
 
 - 界面使用 [Lucide](https://github.com/lucide-icons/lucide) 部分 SVG 图标，许可见 Lucide-LICENSE.txt。
 - Windows 包含 [Node.js](https://github.com/nodejs/node) 24.22.1 x64 及其许可文件 Node-LICENSE.txt。源码仓库不分发该二进制。
