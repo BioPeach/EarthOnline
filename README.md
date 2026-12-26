@@ -8,7 +8,7 @@
 
 [下载 Windows 版](../../releases/latest) · [使用手册](使用说明.md) · [隐私与数据流](PRIVACY.md) · [更新说明](CHANGELOG.md) · [English](README.en.md)
 
-![使用全新示例档案的首页](docs/dashboard.png)
+![使用全新示例档案的首页](https://gcore.jsdelivr.net/gh/BioPeach/EarthOnline@c7bf725537b768e50b68e92a4724056aa4cca172/docs/dashboard.png)
 
 ## 三分钟上手
 
@@ -40,7 +40,7 @@ B 线｜印刷
 后天：取照片
 ~~~
 
-![混合录入预览](docs/intake.png)
+![混合录入预览](https://gcore.jsdelivr.net/gh/BioPeach/EarthOnline@c7bf725537b768e50b68e92a4724056aa4cca172/docs/intake.png)
 
 | 输入 | 保存位置 | 处理方式 |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ B 线｜印刷
 
 点击首页「助手提示词」，选择客户端和 **混合记录、工作日志、项目待办、日期提醒** 之一，复制后补上自己的文字。提示词不含当前用户的日志。工具需先接入，详见[连接指南](使用说明.md#外部助手)。
 
-![预设提示词](docs/prompts.png)
+![预设提示词](https://gcore.jsdelivr.net/gh/BioPeach/EarthOnline@c7bf725537b768e50b68e92a4724056aa4cca172/docs/prompts.png)
 
 ## 日常使用
 
