@@ -2,7 +2,7 @@ import {verify} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {readFileSync,writeFileSync,mkdirSync,renameSync,lstatSync} from 'node:fs'
 import path from 'node:path'
-export const version='1.1.1'
+export const version='1.1.2'
 export const repository='BioPeach/EarthOnline'
 export const managed=['server.mjs','store.mjs','reminders.mjs','bridge.mjs','intake.mjs','webdav.mjs','updates.mjs','install.mjs','services.mjs','public/app.mjs','public/core.mjs','public/intake.mjs','public/styles.css','public/index.html','public/avatar.svg','public/pixel.svg','public/forest.svg','public/camp.png','public/icons.svg','runtime/Reminder.exe','连接助手.cmd','使用说明.md','Lucide-LICENSE.txt']
 const root=import.meta.dirname

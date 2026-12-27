@@ -1,6 +1,32 @@
-import {intake} from './intake.mjs'
+let intake,assistant
+async function loadStore(){
+ if(assistant)return
+ ;({intake}=await import('./intake.mjs'))
+ ;({assistant}=await import('./store.mjs'))
+}
 import {createInterface} from 'node:readline'
-import {assistant} from './store.mjs'
+// Stdio is owned by the MCP client. Don't let an idle client keep our
+// bridge alive after the desktop service (or its process) has gone away.
+async function followDesktop(done){
+ const url='http://127.0.0.1:'+(process.env.EARTH_PORT||17863)+'/assistant-session'
+ for(let attempt=0;attempt<5&&!done.aborted;attempt++){
+  const abort=new AbortController()
+  const timer=setTimeout(()=>abort.abort(),1000)
+  let connected=false
+  try{
+   const r=await fetch(url,{method:'POST',headers:{'x-earth':'1','Content-Type':'application/json'},body:JSON.stringify({root:import.meta.dirname}),signal:AbortSignal.any([abort.signal,done]),redirect:'error'})
+   clearTimeout(timer)
+   if(!r.ok)return
+   connected=true
+   await r.text()
+   return
+  }catch{
+   if(connected)return
+  }finally{clearTimeout(timer)}
+  await new Promise(resolve=>setTimeout(resolve,600))
+ }
+}
+
 const schema={type:'object',properties:{
  op:{type:'string',enum:['task','event','complete','move','stat','project','morning','evening']},
  title:{type:'string',description:'任务或项目名'},day:{type:'string',description:'YYYY-MM-DD，空字符串表示日期待定'},reminder:{type:'boolean'},at:{type:'string',description:'HH:mm 本地提醒时间'},active:{type:'boolean',description:'进行中'},line:{type:'string',description:'项目分线'},id:{type:'string',description:'完成或顺延时填写任务 id'},k:{type:'integer',description:'0主线 1必要 2可选 3恢复'},min:{type:'integer'},project:{type:'string'},steps:{type:'array',items:{type:'string'}},main:{type:'boolean'},label:{type:'string',description:'日常活动、临时会议、情绪波动、身体不适、突发机会、人际冲突、精力下降、重要进展、放松休息'},text:{type:'string',description:'事件原文'},key:{type:'string',description:'属性名'},value:{type:'number'},values:{type:'object',additionalProperties:{type:'number'}},sleep:{type:'number'},goal:{type:'string'},block:{type:'string'},schedule:{type:'string'},summary:{type:'string'}
@@ -30,10 +56,19 @@ function reply(q){
  return {jsonrpc:'2.0',id:q.id,result}
 }
 if(process.argv[2]==='cli'){
+ await loadStore()
  const [, , , arg,...rest]=process.argv
  const a=arg==='json'?JSON.parse(rest.join(' ')):['context','plan'].includes(arg)?{op:arg}:{op:'text',text:[arg,...rest].join(' ')}
  console.log(JSON.stringify(assistant(a,'CLI'),null,2))
-}else createInterface({input:process.stdin}).on('line',line=>{
- try{const response=reply(JSON.parse(line));if(response)console.log(JSON.stringify(response))}
+}else{
+ const lines=createInterface({input:process.stdin})
+ let stopping=false
+ const done=new AbortController()
+ if(!process.env.EARTH_HOME)followDesktop(done.signal).finally(()=>{stopping=true;lines.close();process.stdin.destroy()})
+ for await(const line of lines){
+ if(stopping)break
+ try{const q=JSON.parse(line);if(q.method==='tools/call')await loadStore();const response=reply(q);if(response)console.log(JSON.stringify(response))}
  catch{console.log(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid request'}}))}
-})
+ }
+ done.abort()
+}

@@ -88,7 +88,36 @@ function backup(template){
  return {file}
 }
 const files={'/intake.mjs':'intake.mjs','/':'index.html','/app.mjs':'app.mjs','/core.mjs':'core.mjs','/styles.css':'styles.css','/camp.png':'camp.png','/icons.svg':'icons.svg','/pixel.svg':'pixel.svg','/avatar.svg':'avatar.svg','/forest.svg':'forest.svg'}
-http.createServer(async(req,res)=>{
+// Only browser windows own the server. Assistant connections follow it.
+const windows=new Set(),assistants=new Set()
+let stopClock,closing=false,stopReminders
+function scheduleExit(ms){
+ clearTimeout(stopClock)
+ stopClock=setTimeout(shutdown,ms)
+ stopClock.unref()
+}
+function shutdown(){
+ if(closing)return
+ closing=true
+ clearTimeout(stopClock)
+ stopReminders?.()
+ for(const stream of [...assistants,...windows])stream.end()
+ server.close()
+ // Allow replies and pending local writes to drain before leaving.
+ setTimeout(()=>process.exit(0),500)
+}
+function attach(stream,isWindow){
+ const group=isWindow?windows:assistants
+ if(isWindow)clearTimeout(stopClock)
+ group.add(stream)
+ stream.once('close',()=>{
+  group.delete(stream)
+  if(isWindow&&!closing&&!windows.size)scheduleExit(3000)
+ })
+ stream.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'})
+ stream.write('ready\n')
+}
+const server=http.createServer(async(req,res)=>{
  function json(a,status=200){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(a))}
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
@@ -105,7 +134,10 @@ http.createServer(async(req,res)=>{
  req.setEncoding('utf8')
  for await(const chunk of req){raw+=chunk;if(raw.length>1200000)throw Error('请求太大')}
  const a=JSON.parse(raw)
+ if(closing)return json({},503)
  switch(req.url){
+ case '/window-session':return attach(res,true)
+ case '/assistant-session':return a.root===base?attach(res,false):json({},403)
  case '/preview':return json(await intakePreview(a))
  case '/intake':return json(intake({rows:a.rows,rev:a.rev,previewId:a.previewId,dry_run:false}))
  case '/service':return json(services.save(a))
@@ -118,7 +150,7 @@ http.createServer(async(req,res)=>{
  const file=path.join(dir,'合并前副本-'+Date.now()+'.json')
  writeFileSync(file,JSON.stringify(record,null,2));return json({file})
  }
- case '/stop':json({ok:true});setTimeout(()=>process.exit(0),250);return
+ case '/stop':json({ok:true});shutdown();return
  case '/state':return json({s:read(),settings:info()})
  case '/write':return json(apply(a.actions,'本机',a.rev))
  case '/settings':return json(settings(a))
@@ -128,4 +160,5 @@ http.createServer(async(req,res)=>{
  default:return json({},404)
  }
  }catch(e){json({error:e.message},400)}
-}).listen(port,'127.0.0.1',()=>{console.log('地球online http://'+host);if(!process.env.EARTH_HOME){startReminderClock();services.start()}})
+}).listen(port,'127.0.0.1',()=>{console.log('地球online http://'+host);if(!process.env.EARTH_HOME){stopReminders=startReminderClock();services.start()
+ if(process.env.EARTH_DESKTOP)scheduleExit(process.env.EARTH_DESKTOP==='check'?5000:45000)}})

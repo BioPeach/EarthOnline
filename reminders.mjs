@@ -8,13 +8,15 @@ export function due(tasks, now, seen) {
  return tasks.filter(t=>!t.done&&t.reminder&&t.day===today&&(!t.at||time>=t.at)&&seen[t.id]!==today+'@'+(t.at||''))
 }
 export function startReminderClock(){
- const busy=new Set()
+ const busy=new Set(),children=new Set()
  function check(){
   const seen=get('shown-reminders')||{}
   for(const t of due(read().tasks,new Date(),seen)){
    if(busy.has(t.id))continue
    busy.add(t.id)
    const child=spawn(path.join(import.meta.dirname,'runtime','Reminder.exe'),[t.day,t.at||'全天',t.title],{stdio:['ignore','pipe','ignore']})
+   children.add(child)
+   child.once('close',()=>children.delete(child))
    child.stdout.once('data',()=>{
     const shown=get('shown-reminders')||{}
     shown[t.id]=t.day+'@'+(t.at||'')
@@ -25,5 +27,9 @@ export function startReminderClock(){
   }
  }
  check()
- setInterval(check,10000).unref()
+ const timer=setInterval(check,10000).unref()
+ return ()=>{
+  clearInterval(timer)
+  for(const child of children)if(child.exitCode===null&&child.pid)child.kill()
+ }
 }

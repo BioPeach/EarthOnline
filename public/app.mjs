@@ -1,5 +1,22 @@
 import {date,types,stats,events,preset,policies,clamp,tasks,earned,summary,portrait,profileFields,plan,examples,trend} from './core.mjs'
 import {example,formatHint,promptText,promptList} from './intake.mjs'
+// One live connection per window. Closing or crashing a tab releases it,
+ // even if the page never gets a chance to run a final callback.
+let windowLink,reconnect
+async function linkWindow(){
+ const controller=new AbortController()
+ windowLink=controller
+ try{
+  const r=await fetch('/window-session',{method:'POST',headers:{'x-earth':'1','Content-Type':'application/json'},body:'{}',signal:controller.signal})
+  if(!r.ok)return
+  await r.text()
+ }catch{
+  if(!controller.signal.aborted)reconnect=setTimeout(linkWindow,500)
+ }
+}
+window.addEventListener('pagehide',()=>{clearTimeout(reconnect);windowLink?.abort()})
+window.addEventListener('pageshow',event=>{if(event.persisted)linkWindow()})
+linkWindow()
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const app=$('#app'),dialog=$('dialog'),toast=$('#toast')
 const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -254,7 +271,7 @@ function serviceBoxes(){
 }
 
 function setup(){
- return '<div class="stack">'+box(head('AI 助手','Sparkles',btn('api','配置 API','Settings2','text'))+inset(settings.on?'已启用 '+settings.model+' · '+settings.url:'本地规则模式 · 无需联网。可接入 DeepSeek、OpenAI 或其他兼容接口。')+'<br>'+btn('chat','向助手提问','MessageSquareText'))+box(head('外部助手写入','Plug')+hint('Codex、ChatGPT Work 和 DeepSeek Harness 可通过本地 MCP 工具查询上下文、写入任务与状态事件。仅连接你信任的助手。')+'<pre>'+e(JSON.stringify({mcpServers:{earth_online:{command:settings.exe,args:['--no-warnings',settings.bridge]}}},null,2))+'</pre>'+hint('例如“帮我在地球online里记录刚结束的临时会议，精力调到 55，明天加一个主线任务整理纪要。”')+'<br>'+btn('bridge','查看各客户端配置','Cable'))+serviceBoxes()+box(head('本地数据','Database',btn('backup','导出数据','Download','text'))+hint('数据库位置 '+settings.path+'\\data\\earth.sqlite\n导出文件会保存到项目 exports 目录。包含私人记录，请妥善保管。')+'<br>'+btn('stop','停止本地服务','CircleX','text danger'))+'</div>'
+ return '<div class="stack">'+box(head('AI 助手','Sparkles',btn('api','配置 API','Settings2','text'))+inset(settings.on?'已启用 '+settings.model+' · '+settings.url:'本地规则模式 · 无需联网。可接入 DeepSeek、OpenAI 或其他兼容接口。')+'<br>'+btn('chat','向助手提问','MessageSquareText'))+box(head('外部助手写入','Plug')+hint('Codex、ChatGPT Work 和 DeepSeek Harness 可通过本地 MCP 工具查询上下文、写入任务与状态事件。仅连接你信任的助手。')+'<pre>'+e(JSON.stringify({mcpServers:{earth_online:{command:settings.exe,args:['--no-warnings',settings.bridge]}}},null,2))+'</pre>'+hint('例如“帮我在地球online里记录刚结束的临时会议，精力调到 55，明天加一个主线任务整理纪要。”')+'<br>'+btn('bridge','查看各客户端配置','Cable'))+serviceBoxes()+box(head('本地数据','Database',btn('backup','导出数据','Download','text'))+hint('数据库位置 '+settings.path+'\\data\\earth.sqlite\n导出文件会保存到项目 exports 目录。包含私人记录，请妥善保管。')+'<br>'+hint('关闭最后一个窗口会退出服务和助手连接。需要提醒或后台同步时，请最小化窗口。')+btn('stop','停止本地服务','CircleX','text danger'))+'</div>'
 }
 
 const trio=['精力','心情','压力']
@@ -384,7 +401,7 @@ async function click(action){
  case 'remove':await write({op:'remove',id:k});break
  case 'profile':profileForm();break
  case 'portrait':await ask('portrait');break
- case 'stop':confirm('停止本地服务','此窗口将断开连接，重新运行启动器即可恢复。外部 MCP 工具仍可独立运行。','stopNow');break
+ case 'stop':confirm('停止本地服务','所有窗口和助手连接将断开，提醒和同步将暂停。重新打开应用后可重新连接。','stopNow');break
  case 'stopNow':await api('stop');close();app.innerHTML='<div class="blank">本地服务已停止，可以关闭此窗口。</div>';clearInterval(poll);window.removeEventListener('focus',sync);break
  case 'panel':panelForm();break
  case 'event':eventForm();break
